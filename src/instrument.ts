@@ -8,6 +8,17 @@ if (process.env.NODE_ENV !== 'dev') {
     // Setting this option to true will send default PII data to Sentry.
     // For example, automatic IP address collection on events
     sendDefaultPii: true,
+    beforeSend(event) {
+      const headers = event.request?.headers;
+      if (headers) {
+        for (const name of Object.keys(headers)) {
+          if (name.toLowerCase() === 'x-api-key') {
+            delete headers[name];
+          }
+        }
+      }
+      return event;
+    },
     integrations: [
       // send console.log, console.warn, and console.error calls as logs to Sentry
       Sentry.consoleLoggingIntegration({ levels: ['log', 'warn', 'error'] }),

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { createHash, timingSafeEqual } from 'crypto';
 import { Request } from 'express';
+import * as Sentry from '@sentry/nestjs';
 
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
@@ -22,14 +23,31 @@ export class ApiKeyGuard implements CanActivate {
     }
 
     const provided = request.headers['x-api-key'];
-    if (typeof provided !== 'string' || !this.matches(provided, expected)) {
-      this.logger.warn(
-        `Rejected ${request.method} ${request.originalUrl || request.url}`,
-      );
+    const path = request.path || request.url;
+    if (typeof provided !== 'string') {
+      this.logger.warn(`Missing x-api-key ${request.method} ${path}`);
+      throw new UnauthorizedException();
+    }
+
+    if (!this.matches(provided, expected)) {
+      this.logger.warn(`Invalid x-api-key ${request.method} ${path}`);
+      this.reportInvalidKey(request.method, path);
       throw new UnauthorizedException();
     }
 
     return true;
+  }
+
+  private reportInvalidKey(method: string, path: string): void {
+    try {
+      Sentry.captureMessage('Invalid x-api-key', {
+        level: 'warning',
+        tags: { method, path },
+        fingerprint: ['invalid-x-api-key'],
+      });
+    } catch (error) {
+      this.logger.error('Failed to report invalid x-api-key', error);
+    }
   }
 
   private matches(provided: string, expected: string): boolean {
