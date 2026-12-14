@@ -8,9 +8,11 @@ import {
   Param,
   Query,
   Req,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { Request } from 'express';
+import { ApiKeyGuard } from './api-key.guard';
 import { BigDataService } from './big_data';
 import { DirectDataService } from './direct_data';
 import { WindService } from './wind_data';
@@ -35,6 +37,7 @@ import { LoggingInterceptor } from './logging.interceptor';
 import { LogRestritivoService } from './log_restritivo.service';
 
 @Controller('externals')
+@UseGuards(ApiKeyGuard)
 @UseInterceptors(LoggingInterceptor)
 export class ExternalsController {
   constructor(

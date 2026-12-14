@@ -29,6 +29,7 @@ import {
 } from './schemas/log_restritivo.schema';
 import { LogRestritivoService } from './log_restritivo.service';
 import { LoggingInterceptor } from './logging.interceptor';
+import { ApiKeyGuard } from './api-key.guard';
 import { MailModule } from './common/mail.module';
 
 @Module({
@@ -45,6 +46,7 @@ import { MailModule } from './common/mail.module';
     LogsService,
     LogRestritivoService,
     LoggingInterceptor,
+    ApiKeyGuard,
     BigDataService,
     DirectDataService,
     WindService,
