@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
-import { MongooseModule } from '@nestjs/mongoose';
 import { ExternalsController } from './externals.controller';
 import { BigDataService } from './big_data';
 import { DirectDataService } from './direct_data';
@@ -22,25 +21,13 @@ import { OpenAIService } from './chat_ia';
 import { ChatPDFExtractor } from './chatpdf';
 import { DdpositivoService } from './ddpositivo_data';
 import { LogsService } from './logs.service';
-import { Log, LogSchema } from './schemas/logs.schema';
-import {
-  LogRestritivo,
-  LogRestritivoSchema,
-} from './schemas/log_restritivo.schema';
 import { LogRestritivoService } from './log_restritivo.service';
 import { LoggingInterceptor } from './logging.interceptor';
 import { ApiKeyGuard } from './api-key.guard';
 import { MailModule } from './common/mail.module';
 
 @Module({
-  imports: [
-    HttpModule,
-    MailModule,
-    MongooseModule.forFeature([
-      { name: Log.name, schema: LogSchema },
-      { name: LogRestritivo.name, schema: LogRestritivoSchema },
-    ]),
-  ],
+  imports: [HttpModule, MailModule],
   controllers: [ExternalsController],
   providers: [
     LogsService,
