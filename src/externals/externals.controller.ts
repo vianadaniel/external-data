@@ -173,6 +173,7 @@ export class ExternalsController {
 
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(request.query || {})) {
+      if (this.isInfoSimplesGovBrLoginKey(key)) continue;
       if (Array.isArray(value)) {
         for (const item of value) {
           if (item != null && item !== '') query.append(key, String(item));
@@ -182,16 +183,9 @@ export class ExternalsController {
       }
     }
 
-    // Campos que o report pode mandar no body se a query da URL for truncada/perdida
-    const bodyQueryKeys = [
-      'nome_mae',
-      'nome',
-      'birthdate',
-      'cpf',
-      'cnpj',
-      'login_cpf',
-      'login_senha',
-    ];
+    // Campos que o report pode mandar no body se a query da URL for truncada/perdida.
+    // login_cpf/login_senha (Gov.br) não são mais encaminhados.
+    const bodyQueryKeys = ['nome_mae', 'nome', 'birthdate', 'cpf', 'cnpj'];
     for (const key of bodyQueryKeys) {
       if (body?.[key] != null && body[key] !== '' && !query.has(key)) {
         query.append(key, String(body[key]));
@@ -201,6 +195,11 @@ export class ExternalsController {
     const qs = query.toString();
     const identifier = qs ? `${rawPath}?${qs}` : rawPath;
     return this.infoSimplesDataService.getExternalData(identifier);
+  }
+
+  private isInfoSimplesGovBrLoginKey(key: string): boolean {
+    const normalized = key.trim().toLowerCase();
+    return normalized === 'login_cpf' || normalized === 'login_senha';
   }
 
   // ========== BoaVista ==========
